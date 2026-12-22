@@ -432,9 +432,158 @@
     }
   }
 
+  function docHost(doc) {
+    try {
+      var view = doc && doc.defaultView;
+      var host = view && view.location && view.location.hostname;
+      return String(host || "").toLowerCase();
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function queryAllDeep(rootNode, selector) {
+    var found = [];
+    function visit(node) {
+      if (!node || !node.querySelectorAll) return;
+      var nodes = [];
+      try {
+        nodes = node.querySelectorAll(selector);
+      } catch (err) {
+        nodes = [];
+      }
+      var i;
+      for (i = 0; i < nodes.length; i++) found.push(nodes[i]);
+      var all = [];
+      try {
+        all = node.querySelectorAll("*");
+      } catch (err) {
+        all = [];
+      }
+      for (i = 0; i < all.length; i++) {
+        if (all[i].shadowRoot) visit(all[i].shadowRoot);
+      }
+    }
+    visit(rootNode);
+    return found;
+  }
+
+  // Gemini chat uses custom elements. Hostname covers a live tab. The
+  // tags also cover a saved fixture whose URL is not gemini.google.com.
+  function isGeminiDocument(doc) {
+    if (!doc) return false;
+    if (docHost(doc) === "gemini.google.com") return true;
+    try {
+      return Boolean(doc.querySelector && doc.querySelector("chat-window, user-query, model-response"));
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function geminiMarkdown(response) {
+    if (!response || !response.querySelector) return null;
+    return response.querySelector("message-content .markdown")
+      || response.querySelector(".markdown.markdown-main-panel")
+      || response.querySelector("message-content")
+      || null;
+  }
+
+  // A reply still being written keeps aria-busy and .pending tokens.
+  // processing-state-visible stays on after the answer is done, so it is
+  // not used here.
+  function geminiStreaming(markdown) {
+    if (!markdown) return false;
+    var busy = "";
+    try {
+      busy = String(markdown.getAttribute("aria-busy") || "").toLowerCase();
+    } catch (err) {
+      busy = "";
+    }
+    if (busy === "true") return true;
+    try {
+      return Boolean(markdown.querySelector && markdown.querySelector(".pending"));
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function sortByDocument(replies) {
+    replies.sort(function (a, b) {
+      if (!a.element || !b.element || a.element === b.element) return 0;
+      var pos = a.element.compareDocumentPosition(b.element);
+      if (pos & 4) return -1;
+      if (pos & 2) return 1;
+      return 0;
+    });
+    return replies;
+  }
+
+  function inspectGemini(doc) {
+    var body = doc.body || doc.documentElement;
+    var empty = { blockCount: 0, replies: [], groups: [], mode: "gemini" };
+    if (!body) return empty;
+    var responses = queryAllDeep(body, "model-response");
+    var users = queryAllDeep(body, "user-query");
+    var groups = [];
+    var replies = [];
+    var i;
+    for (i = 0; i < users.length; i++) {
+      var userRoot = users[i];
+      var userBox = null;
+      try {
+        userBox = userRoot.querySelector(".query-text, user-query-content") || userRoot;
+      } catch (err) {
+        userBox = userRoot;
+      }
+      groups.push({
+        role: "user",
+        reason: "gemini-user-query",
+        speech: GV.visibleRaw ? GV.visibleRaw(userBox) : plainText(userBox),
+        element: userRoot,
+        body: userBox
+      });
+    }
+    for (i = 0; i < responses.length; i++) {
+      var response = responses[i];
+      var markdown = geminiMarkdown(response);
+      if (!markdown || geminiStreaming(markdown)) continue;
+      var speech = GV.visibleSpeech ? GV.visibleSpeech(markdown) : plainText(markdown);
+      if (!speech) continue;
+      var message = markdown;
+      try {
+        if (markdown.closest) message = markdown.closest("message-content") || markdown;
+      } catch (err) {
+        message = markdown;
+      }
+      var group = {
+        role: "assistant",
+        reason: "gemini-model-response",
+        speech: speech,
+        element: message,
+        body: markdown
+      };
+      groups.push(group);
+      replies.push({
+        element: group.element,
+        body: group.body,
+        speech: speech,
+        raw: GV.visibleRaw ? GV.visibleRaw(markdown) : speech,
+        reason: group.reason
+      });
+    }
+    return {
+      blockCount: responses.length,
+      replies: sortByDocument(replies),
+      groups: groups,
+      mode: "gemini"
+    };
+  }
+
   // Every matching paragraph in this frame, including open shadow roots.
   // Streamdown is preferred. If that matches nothing, p[dir=auto] bubbles are used.
+  // Gemini pages use user-query and model-response instead of Streamdown.
   GV.inspectAssistant = function inspectAssistant(doc) {
+    if (isGeminiDocument(doc)) return inspectGemini(doc);
     var body = doc.body || doc.documentElement;
     var empty = { blockCount: 0, replies: [], mode: "streamdown" };
     if (!body) return empty;
@@ -474,16 +623,9 @@
         });
       }
     }
-    replies.sort(function (a, b) {
-      if (!a.element || !b.element || a.element === b.element) return 0;
-      var pos = a.element.compareDocumentPosition(b.element);
-      if (pos & 4) return -1;
-      if (pos & 2) return 1;
-      return 0;
-    });
     return {
       blockCount: paragraphs.length,
-      replies: replies,
+      replies: sortByDocument(replies),
       groups: groups,
       mode: mode
     };
@@ -529,8 +671,18 @@
 
   // A user bubble's own edits are not a new assistant reply. A column that
   // also holds other messages is not itself a user bubble.
+  function inGeminiUser(el) {
+    if (!el || el.nodeType !== 1) return false;
+    try {
+      return Boolean(el.closest && el.closest("user-query, user-query-content"));
+    } catch (err) {
+      return false;
+    }
+  }
+
   function inUserBubble(el) {
     if (!el || el.nodeType !== 1) return false;
+    if (inGeminiUser(el)) return true;
     var node = el;
     var guard = 0;
     while (node && node.nodeType === 1 && guard < 12) {
@@ -564,7 +716,7 @@
       var el = elementFrom(nodes[n]);
       if (!el) continue;
       saw = true;
-      if (!inComposer(el) && !inUserBubble(el) && !inReadingControls(el)) return false;
+      if (!inComposer(el) && !inUserBubble(el) && !inGeminiUser(el) && !inReadingControls(el)) return false;
     }
     return saw;
   };

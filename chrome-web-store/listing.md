@@ -55,6 +55,7 @@ Needed. Piper speech runs in a hidden extension document so the bundled WebAssem
 | `https://*.grok.x.ai/*` | The same chat on a grok.x.ai subdomain. |
 | `https://cursor.com/*` | The content script is registered for a Grok chat opened on cursor.com. |
 | `https://*.cursor.com/*` | The same chat on a cursor.com subdomain. |
+| `https://gemini.google.com/*` | The content script reads a Gemini chat on gemini.google.com. |
 | `https://api.github.com/*` | Unpacked and GitHub installs ask the public releases API at most once a day whether a newer version exists. Chrome Web Store installs skip this. No reply text is sent. |
 | `https://huggingface.co/*` | When you choose a Piper voice, the extension downloads that voice model from the official `rhasspy/piper-voices` files. The file is model data, not code. |
 | `https://*.hf.co/*` | Hugging Face redirects the model file to its download host, such as `us.aws.cdn.hf.co`. This permission lets that file download finish. |

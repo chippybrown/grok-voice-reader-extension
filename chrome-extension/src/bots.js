@@ -12,13 +12,17 @@
 
   GV.botFromLocation = function botFromLocation(href, label) {
     var id = "";
+    var host = "";
     try {
       var url = new URL(String(href || ""));
+      host = String(url.hostname || "").toLowerCase();
       var match = /\/bot\/([^/?#]+)/.exec(url.pathname || "");
       if (match) id = decodeURIComponent(match[1]);
     } catch (err) {
       id = "";
     }
+    // One Gemini voice and mute switch for every chat on that site.
+    if (host === "gemini.google.com") return { id: "gemini", name: "Gemini" };
     var name = clean(label);
     if (name) name = name.split(/\s+[-|–—]\s+/)[0].trim();
     if (/^grok$/i.test(name)) name = "";

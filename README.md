@@ -4,7 +4,7 @@
 
 That button is always the newest release. It follows [releases/latest](https://github.com/chippybrown/grok-voice-reader-extension/releases/latest), so it does not stay on an old version.
 
-This add-on reads a new Grok reply out loud. It works in Chrome, Edge, and Brave.
+This add-on reads a new Grok or Gemini reply out loud. It works in Chrome, Edge, and Brave.
 
 ## Install from the Chrome Web Store
 

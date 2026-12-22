@@ -34,8 +34,8 @@ test("match list is valid and copied into the manifest", () => {
   assert.equal(manifest.content_scripts[0].all_frames, true);
   assert.equal(manifest.content_scripts[0].match_about_blank, true);
   assert.equal(manifest.content_scripts[0].match_origin_as_fallback, true);
-  assert.equal(manifest.version, "0.4.8");
-  assert.equal(manifest.version_name, "0.4.8-WA0UWH");
+  assert.equal(manifest.version, "0.5.0");
+  assert.equal(manifest.version_name, "0.5.0-WA0UWH");
   assert.ok(manifest.content_scripts[0].js.indexOf("src/toolbar.js") > manifest.content_scripts[0].js.indexOf("src/controls.js"));
   assert.ok(manifest.content_scripts[0].js.indexOf("src/toolbar.js") < manifest.content_scripts[0].js.indexOf("src/content.js"));
   assert.equal(manifest.commands.previous.suggested_key.default, GV.SHORTCUTS.previous);
@@ -63,11 +63,16 @@ test("url match list covers Grok hosts and not other sites", () => {
   assert.equal(GV.urlMatches("https://preview.grok.com/c/1"), true);
   assert.equal(GV.urlMatches("https://cursor.com/agents"), true);
   assert.equal(GV.urlMatches("https://api.x.ai/v1"), true);
+  assert.equal(GV.urlMatches("https://gemini.google.com/"), true);
+  assert.equal(GV.urlMatches("https://gemini.google.com/app"), true);
+  assert.equal(GV.urlMatches("https://gemini.google.com/app/3fb4d2eed50e590a"), true);
   assert.equal(GV.urlMatches("https://example.com/"), false);
   assert.equal(GV.urlMatches("https://notgrok.com/"), false);
   assert.equal(GV.urlMatches("https://grok.com.evil.com/"), false);
   assert.equal(GV.urlMatches("https://x.com/home"), false);
   assert.equal(GV.urlMatches("https://evil.example/grok.com/"), false);
+  assert.equal(GV.urlMatches("https://google.com/"), false);
+  assert.equal(GV.urlMatches("https://gemini.google.com.evil.com/app"), false);
 });
 
 test("speech text drops markdown, urls, and symbols but keeps labels", () => {
