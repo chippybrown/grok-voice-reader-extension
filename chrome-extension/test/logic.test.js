@@ -34,6 +34,8 @@ test("match list is valid and copied into the manifest", () => {
   assert.equal(manifest.content_scripts[0].all_frames, true);
   assert.equal(manifest.content_scripts[0].match_about_blank, true);
   assert.equal(manifest.content_scripts[0].match_origin_as_fallback, true);
+  assert.equal(manifest.name, "AI Chat Voice Reader");
+  assert.equal(manifest.action.default_title, "AI Chat Voice Reader");
   assert.equal(manifest.version, "0.5.0");
   assert.equal(manifest.version_name, "0.5.0-WA0UWH");
   assert.ok(manifest.content_scripts[0].js.indexOf("src/toolbar.js") > manifest.content_scripts[0].js.indexOf("src/controls.js"));

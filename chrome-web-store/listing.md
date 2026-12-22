@@ -1,4 +1,4 @@
-# Chrome Web Store listing — Grok Voice Reader 0.4.0
+# Chrome Web Store listing — AI Chat Voice Reader 0.5.0
 
 Account: chip.brown@cormeg.com (free, non-trader).
 
@@ -12,18 +12,18 @@ Images in this folder: `icon128.png` (128×128), `screenshot-1280x800.png` (1280
 
 ## Dashboard fields
 
-- **Name:** Grok Voice Reader
-- **Summary (132 characters or fewer):** Reads a new Grok reply out loud in the open tab, using the speech voices already on your computer.
+- **Name:** AI Chat Voice Reader
+- **Summary (132 characters or fewer):** Reads a new Grok or Gemini reply out loud in the open tab, using the speech voices already on your computer.
 - **Category:** Accessibility
 - **Language:** English
 
 ### Single purpose
 
-Reads Grok replies aloud in the tab that is open, using speech voices on the computer, including an optional Piper voice the user downloads.
+Reads Grok and Gemini replies aloud in the tab that is open, using speech voices on the computer, including an optional Piper voice the user downloads.
 
 ### Detailed description
 
-Grok Voice Reader reads a new Grok reply out loud in the tab you have open. It works in Chrome. Edge and Brave can install the same listing.
+AI Chat Voice Reader reads a new Grok or Gemini reply out loud in the tab you have open. It works in Chrome. Edge and Brave can install the same listing.
 
 A new reply is read after it stops changing. Your own messages stay quiet. Each bot can have its own voice and its own on or off switch. Those choices stay in the browser.
 

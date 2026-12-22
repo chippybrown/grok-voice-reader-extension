@@ -1,6 +1,6 @@
-# Privacy policy for Grok Voice Reader
+# Privacy policy for AI Chat Voice Reader
 
-This policy covers the Grok Voice Reader browser extension (Chrome, Edge, and Brave).
+This policy covers the AI Chat Voice Reader browser extension (Chrome, Edge, and Brave).
 
 The publisher is a non-trader. Contact: chip.brown@cormeg.com.
 

@@ -18,7 +18,7 @@ chmod +x AppDir/AppRun
 cp ../icons/icon128.png AppDir/grok-voice-reader.png
 cat > AppDir/grok-voice-reader.desktop << 'EOF'
 [Desktop Entry]
-Name=Grok Voice Reader
+Name=AI Chat Voice Reader
 Exec=AppRun
 Icon=grok-voice-reader
 Type=Application

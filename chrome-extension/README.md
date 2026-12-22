@@ -1,4 +1,4 @@
-# Grok Voice Reader
+# AI Chat Voice Reader
 
 [![Download the newest version](https://img.shields.io/badge/Download%20the%20newest%20version-brightgreen?style=for-the-badge)](https://github.com/chippybrown/grok-voice-reader-extension/releases/latest/download/Grok-Voice-Reader-Extension.zip)
 
@@ -46,7 +46,7 @@ The sentence being read is tinted yellow-green. If you scroll away, the page wai
 
 ## Voice and speed
 
-1. Click the **Grok Voice Reader** icon.
+1. Click the **AI Chat Voice Reader** icon.
 2. Open **Voice** and pick a voice. If the list only says **Browser default**, your computer may still be loading voices. Close the popup and open it again.
 3. Move **Rate**. 1.0 is normal. Lower is slower. The highest is 2.
 4. **Stop** stops the voice that is playing.
@@ -61,7 +61,7 @@ Those choices are remembered.
 1. Download the new zip and unzip it.
 2. Replace the contents of the folder the browser is already using. Do not load a second copy.
 3. Open `chrome://extensions`, `edge://extensions`, or `brave://extensions`.
-4. Click **Reload** on Grok Voice Reader. The circular arrow is on the extension card.
+4. Click **Reload** on AI Chat Voice Reader. The circular arrow is on the extension card.
 5. Refresh the Grok or Gemini tab, and click the page once.
 
 ## If nothing is read
