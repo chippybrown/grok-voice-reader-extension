@@ -1,10 +1,10 @@
-# Grok Voice Reader
+# AI Chat Voice Reader
 
 [![Download the newest version](https://img.shields.io/badge/Download%20the%20newest%20version-brightgreen?style=for-the-badge)](https://github.com/chippybrown/grok-voice-reader-extension/releases/latest/download/Grok-Voice-Reader-Extension.zip)
 
 That button is always the newest release. It follows [releases/latest](https://github.com/chippybrown/grok-voice-reader-extension/releases/latest), so it does not stay on an old version.
 
-This add-on reads a new Grok reply out loud. It works in Chrome, Edge, and Brave.
+This add-on reads a new Grok or Gemini reply out loud. It works in Chrome, Edge, and Brave.
 
 ## Install from the Chrome Web Store
 
@@ -46,7 +46,7 @@ The sentence being read is tinted yellow-green. If you scroll away, the page wai
 
 ## Each bot
 
-Click the Grok Voice Reader icon. The popup has a voice and an on or off switch for the bot you have open. **Voice for this bot** picks the voice. **Read this bot aloud** turns reading on or off for that bot.
+Click the AI Chat Voice Reader icon. The popup has a voice and an on or off switch for the bot you have open. **Voice for this bot** picks the voice. **Read this bot aloud** turns reading on or off for that bot.
 
 If the browser has few English voices, the popup offers free Piper voices. A voice downloads once and stays on this computer. It shows up in the same voice list.
 

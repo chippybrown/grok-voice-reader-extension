@@ -1,12 +1,12 @@
-# Privacy policy for Grok Voice Reader
+# Privacy policy for AI Chat Voice Reader
 
-This policy covers the Grok Voice Reader browser extension (Chrome, Edge, and Brave).
+This policy covers the AI Chat Voice Reader browser extension (Chrome, Edge, and Brave).
 
 The publisher is a non-trader. Contact: chip.brown@cormeg.com.
 
 ## What stays on your computer
 
-The extension reads the text of a Grok reply in the tab you have open so it can speak that reply. Reading happens in the browser. The reply text is not sent to a server.
+The extension reads the text of a Grok or Gemini reply in the tab you have open so it can speak that reply. Reading happens in the browser. The reply text is not sent to a server.
 
 Voices normally come from the browser's built-in speech feature (`speechSynthesis`). If you choose a Piper voice, the extension downloads that voice model from Hugging Face (`rhasspy/piper-voices`) and stores the file in this browser only (IndexedDB). The model is data, not code. Your voice choice is not sent anywhere.
 

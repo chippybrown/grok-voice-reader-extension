@@ -1,4 +1,4 @@
-# Chrome Web Store listing — Grok Voice Reader 0.4.0
+# Chrome Web Store listing — AI Chat Voice Reader 0.5.0
 
 Account: chip.brown@cormeg.com (free, non-trader).
 
@@ -12,18 +12,18 @@ Images in this folder: `icon128.png` (128×128), `screenshot-1280x800.png` (1280
 
 ## Dashboard fields
 
-- **Name:** Grok Voice Reader
-- **Summary (132 characters or fewer):** Reads a new Grok reply out loud in the open tab, using the speech voices already on your computer.
+- **Name:** AI Chat Voice Reader
+- **Summary (132 characters or fewer):** Reads a new Grok or Gemini reply out loud in the open tab, using the speech voices already on your computer.
 - **Category:** Accessibility
 - **Language:** English
 
 ### Single purpose
 
-Reads Grok replies aloud in the tab that is open, using speech voices on the computer, including an optional Piper voice the user downloads.
+Reads Grok and Gemini replies aloud in the tab that is open, using speech voices on the computer, including an optional Piper voice the user downloads.
 
 ### Detailed description
 
-Grok Voice Reader reads a new Grok reply out loud in the tab you have open. It works in Chrome. Edge and Brave can install the same listing.
+AI Chat Voice Reader reads a new Grok or Gemini reply out loud in the tab you have open. It works in Chrome. Edge and Brave can install the same listing.
 
 A new reply is read after it stops changing. Your own messages stay quiet. Each bot can have its own voice and its own on or off switch. Those choices stay in the browser.
 
@@ -55,6 +55,7 @@ Needed. Piper speech runs in a hidden extension document so the bundled WebAssem
 | `https://*.grok.x.ai/*` | The same chat on a grok.x.ai subdomain. |
 | `https://cursor.com/*` | The content script is registered for a Grok chat opened on cursor.com. |
 | `https://*.cursor.com/*` | The same chat on a cursor.com subdomain. |
+| `https://gemini.google.com/*` | The content script reads a Gemini chat on gemini.google.com. |
 | `https://api.github.com/*` | Unpacked and GitHub installs ask the public releases API at most once a day whether a newer version exists. Chrome Web Store installs skip this. No reply text is sent. |
 | `https://huggingface.co/*` | When you choose a Piper voice, the extension downloads that voice model from the official `rhasspy/piper-voices` files. The file is model data, not code. |
 | `https://*.hf.co/*` | Hugging Face redirects the model file to its download host, such as `us.aws.cdn.hf.co`. This permission lets that file download finish. |

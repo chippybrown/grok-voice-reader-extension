@@ -105,6 +105,7 @@ test("bar renders in a shadow root, sends actions, and collapses", () => {
   });
   const shadow = bar.host.shadowRoot;
   assert.ok(shadow);
+  assert.equal(bar.host.getAttribute("aria-label"), "AI Chat Voice Reader");
   for (const a of ["back", "play-pause", "forward", "stop", "end", "summary"]) {
     assert.ok(shadow.querySelector('[data-action="' + a + '"]'), a);
   }

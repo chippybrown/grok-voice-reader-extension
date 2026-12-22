@@ -91,6 +91,11 @@
     return selectors.filter(Boolean).join(", ");
   }
 
+  function classText(el) {
+    if (!el || el.className == null) return "";
+    return typeof el.className === "string" ? el.className : "";
+  }
+
   function matchesAny(el, selector) {
     if (!selector) return false;
     try {
@@ -111,6 +116,10 @@
     if (el.hidden) return true;
     if (el.getAttribute("aria-hidden") === "true") return true;
     if (el.closest("[hidden], [aria-hidden='true']")) return true;
+    var skipClass = classText(el).toLowerCase();
+    if (skipClass.indexOf("cdk-visually-hidden") !== -1) return true;
+    if (skipClass.indexOf("screen-reader-user-query-label") !== -1) return true;
+    if (skipClass.indexOf("screen-reader-model-response-label") !== -1) return true;
     if (matchesAny(el, selectorList("skip"))) return true;
     var view = el.ownerDocument && el.ownerDocument.defaultView;
     if (!view || !view.getComputedStyle) return false;

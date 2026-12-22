@@ -1,5 +1,5 @@
-// Watches one Grok chat tab. Speaks only a bot reply that shows up after
-// this script arms (page load, or the moment the popup switch is turned on).
+// Watches one Grok or Gemini chat tab. Speaks only a bot reply that shows up
+// after this script arms (page load, or the moment the popup switch is turned on).
 (function (root) {
   "use strict";
 
@@ -922,7 +922,7 @@
     updateBar();
     var reason = "disabled";
     if (!session.isEnabled()) reason = "disabled";
-    else if (!report.blockCount) reason = "no-streamdown-blocks";
+    else if (!report.blockCount) reason = report.mode === "gemini" ? "no-gemini-replies" : "no-streamdown-blocks";
     else if (!replies.length) reason = "no-assistant-groups";
     else reason = session.watch(recordsFrom(replies)) || "waiting";
     publishDetect(report, reason);

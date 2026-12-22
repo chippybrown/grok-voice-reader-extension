@@ -7,12 +7,16 @@
 // script run in about:blank and srcdoc frames.
 // Chrome ignores the path on a host permission and grants the whole host.
 // Do not add https://x.com/* unless the extension should read all of X.
+// https://gemini.google.com/* covers the Gemini chat at /app and /app/<id>.
 //
-// Reply detection does not depend on a data-testid. Streamdown blocks
-// (class names containing STREAMDOWN_MARK) are the primary signal.
+// Reply detection does not depend on a data-testid. On Grok, Streamdown
+// blocks (class names containing STREAMDOWN_MARK) are the primary signal.
 // Alignment and color decide user vs assistant when both use Streamdown.
 // If a page has no Streamdown markup, the layout fallback is used:
 // left / dark-gray bubbles are assistant, right / purple bubbles are yours.
+// On Gemini, user-query is the person's prompt and model-response is the
+// assistant reply. Speech comes from message-content .markdown, and a
+// reply is held back while that markdown is still aria-busy.
 (function (root) {
   "use strict";
 
@@ -26,7 +30,8 @@
     "https://grok.x.ai/*",
     "https://*.grok.x.ai/*",
     "https://cursor.com/*",
-    "https://*.cursor.com/*"
+    "https://*.cursor.com/*",
+    "https://gemini.google.com/*"
   ];
 
   // Substring on the renderer class, as in streamdown-first-block:mt-0.

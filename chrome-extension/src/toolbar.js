@@ -243,7 +243,7 @@
     var host = doc.createElement("div");
     host.setAttribute("data-grok-voice-controls", "bar");
     host.setAttribute("role", "toolbar");
-    host.setAttribute("aria-label", "Grok Voice Reader");
+    host.setAttribute("aria-label", "AI Chat Voice Reader");
     host.style.cssText = "position:fixed;z-index:2147483646;left:0;top:0;margin:0;display:block;";
     var shadow = host.attachShadow({ mode: "open" });
     shadow.innerHTML = "<style>" + CSS + "</style>" +

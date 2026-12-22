@@ -1,10 +1,10 @@
-# Grok Voice Reader
+# AI Chat Voice Reader
 
 [![Download the newest version](https://img.shields.io/badge/Download%20the%20newest%20version-brightgreen?style=for-the-badge)](https://github.com/chippybrown/grok-voice-reader-extension/releases/latest/download/Grok-Voice-Reader-Extension.zip)
 
 That button is always the newest release.
 
-A browser add-on that reads a new Grok reply out loud. It works in the tab you have open, including a Grok Bot chat at grok.com/bot. The popup shows the version next to the title.
+A browser add-on that reads a new Grok or Gemini reply out loud. It works in the tab you have open, including a Grok Bot chat at grok.com/bot and a Gemini chat at gemini.google.com. The popup shows the version next to the title.
 
 You need Chrome, Edge, or Brave, and a speech voice already installed on the computer. Those browsers use the voices that come with Windows or macOS. In Edge, Jenny Online (Natural) is one of those voices.
 
@@ -26,10 +26,10 @@ Or install from GitHub. On Windows, run [Grok-Voice-Reader-Setup.exe](https://gi
 
 ## First time you use it
 
-1. Open your Grok chat, such as `https://grok.com/bot/…`.
+1. Open your Grok chat, such as `https://grok.com/bot/…`, or Gemini at `https://gemini.google.com/app`.
 2. Refresh that tab. The extension does not attach to a tab that was already open.
 3. Click once anywhere on the page. Chrome, Edge, and Brave sometimes stay quiet until the page has been clicked.
-4. The toolbar icon shows **ON** when the tab is a Grok page and reading is turned on.
+4. The toolbar icon shows **ON** when the tab is a Grok or Gemini page and reading is turned on.
 5. Send a new message. When the reply stops changing for about a second and a half, it is read aloud. Replies that were already on the page stay quiet. Your own messages stay quiet. The bot’s name is not read.
 
 ## Playing a reply
@@ -46,7 +46,7 @@ The sentence being read is tinted yellow-green. If you scroll away, the page wai
 
 ## Voice and speed
 
-1. Click the **Grok Voice Reader** icon.
+1. Click the **AI Chat Voice Reader** icon.
 2. Open **Voice** and pick a voice. If the list only says **Browser default**, your computer may still be loading voices. Close the popup and open it again.
 3. Move **Rate**. 1.0 is normal. Lower is slower. The highest is 2.
 4. **Stop** stops the voice that is playing.
@@ -61,12 +61,12 @@ Those choices are remembered.
 1. Download the new zip and unzip it.
 2. Replace the contents of the folder the browser is already using. Do not load a second copy.
 3. Open `chrome://extensions`, `edge://extensions`, or `brave://extensions`.
-4. Click **Reload** on Grok Voice Reader. The circular arrow is on the extension card.
-5. Refresh the Grok tab, and click the page once.
+4. Click **Reload** on AI Chat Voice Reader. The circular arrow is on the extension card.
+5. Refresh the Grok or Gemini tab, and click the page once.
 
 ## If nothing is read
 
-- Refresh the Grok tab after you load or reload the extension.
+- Refresh the Grok or Gemini tab after you load or reload the extension.
 - Click the page once.
 - Open the extension popup. It lists each frame and how many replies it found. A count of zero means that frame cannot see the chat.
 - Turn on **Read new replies aloud** if it is off.

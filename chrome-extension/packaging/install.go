@@ -34,7 +34,7 @@ func main() {
 		fmt.Println(err)
 		os.Exit(1)
 	}
-	fmt.Println("Grok Voice Reader is in:")
+	fmt.Println("AI Chat Voice Reader is in:")
 	fmt.Println(dest)
 	fmt.Println()
 	fmt.Println("1. Open brave://extensions, chrome://extensions, or edge://extensions.")
@@ -83,8 +83,8 @@ func copyExtension(dest string) error {
 }
 
 func helpPage(dest string) string {
-	return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Grok Voice Reader</title></head><body>" +
-		"<h1>Grok Voice Reader is installed</h1><p>The extension folder is:</p><p><code>" + dest + "</code></p>" +
+	return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>AI Chat Voice Reader</title></head><body>" +
+		"<h1>AI Chat Voice Reader is installed</h1><p>The extension folder is:</p><p><code>" + dest + "</code></p>" +
 		"<ol><li>Open <code>brave://extensions</code>, <code>chrome://extensions</code>, or <code>edge://extensions</code>.</li>" +
 		"<li>Turn on <strong>Developer mode</strong>, click <strong>Load unpacked</strong>, and choose that folder.</li>" +
 		"<li>Refresh the Grok tab and click the page once.</li></ol>" +

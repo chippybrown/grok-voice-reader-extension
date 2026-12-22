@@ -139,7 +139,7 @@
   function refreshStatus() {
     askBackground({ type: "popup-status" }).then(function (response) {
       if (!response || !response.ok) {
-        setStatus("This tab is not a Grok chat.");
+        setStatus("This tab is not a Grok or Gemini chat.");
         return;
       }
       var lines = [response.enabled ? "On." : "Off."];
