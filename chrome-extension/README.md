@@ -49,7 +49,7 @@ The sentence being read is tinted yellow-green. If you scroll away, the page wai
 ## Voice and speed
 
 1. Click the **AI Chat Voice Reader** icon.
-2. Open **Voice** and pick a voice. If the list only says **Browser default**, your computer may still be loading voices. Close the popup and open it again.
+2. Open **Default voice** or **Voice for this bot** and pick a voice. The list starts with your language, and the exact locale such as English (United States) is first. Google US English is the default when none is saved, and it stays at the top of the list when the browser has it. **Play** speaks a short sample. Turn on **Show all languages** to see every language, grouped. If the list only says **Browser default**, your computer may still be loading voices. Close the popup and open it again.
 3. Move **Rate**. 1.0 is normal. Lower is slower. The highest is 2.
 4. **Stop** stops the voice that is playing.
 5. **Replay last** reads the last reply again.

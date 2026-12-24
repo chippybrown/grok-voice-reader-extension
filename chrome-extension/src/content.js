@@ -421,24 +421,33 @@
     if (!synth || typeof synth.getVoices !== "function") return;
     var voices = synth.getVoices() || [];
     if (!voices.length) return;
-    if (!voiceURI) {
-      cachedVoice = voices[0];
-      cachedVoiceURI = cachedVoice.voiceURI || "";
-      return;
-    }
-    for (var i = 0; i < voices.length; i++) {
-      if (voices[i].voiceURI === voiceURI) {
-        cachedVoice = voices[i];
-        cachedVoiceURI = voiceURI;
-        return;
+    if (voiceURI) {
+      for (var i = 0; i < voices.length; i++) {
+        if (voices[i].voiceURI === voiceURI) {
+          cachedVoice = voices[i];
+          cachedVoiceURI = voiceURI;
+          return;
+        }
       }
     }
+    // No saved voice, or the saved voice is gone: Google US English, then en-US.
+    var fallback = GV.resolveVoiceURI ? GV.resolveVoiceURI("", voices) : "";
+    if (fallback) {
+      for (var j = 0; j < voices.length; j++) {
+        if (voices[j].voiceURI === fallback) {
+          cachedVoice = voices[j];
+          cachedVoiceURI = fallback;
+          return;
+        }
+      }
+    }
+    cachedVoice = voices[0];
+    cachedVoiceURI = cachedVoice.voiceURI || "";
   }
 
   function voiceForUtterance() {
     if (!cachedVoice || (voiceURI && cachedVoice.voiceURI !== voiceURI)) rememberVoice();
-    if (voiceURI && (!cachedVoice || cachedVoice.voiceURI !== voiceURI)) return null;
-    return cachedVoice;
+    return cachedVoice || null;
   }
 
   function applyVoice() {

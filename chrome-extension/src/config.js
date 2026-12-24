@@ -83,6 +83,8 @@
     autoEndOnBotSwitch: true,
     showToolbar: true,
     continueReplies: true,
+    showAllVoiceLanguages: false,
+    voiceLangFilter: "language",
     toolbar: { x: -1, y: -1, collapsed: false },
     bots: {}
   };

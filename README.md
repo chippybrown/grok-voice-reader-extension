@@ -48,7 +48,7 @@ The sentence being read is tinted yellow-green. If you scroll away, the page wai
 
 ## Each bot
 
-Click the AI Chat Voice Reader icon. The popup has a voice and an on or off switch for the bot you have open. **Voice for this bot** picks the voice. **Read this bot aloud** turns reading on or off for that bot.
+Click the AI Chat Voice Reader icon. The popup has a voice and an on or off switch for the bot you have open. **Voice for this bot** picks the voice. **Read this bot aloud** turns reading on or off for that bot. The voice lists start with your language. **Play** tries the selected voice. **Show all languages** shows the rest.
 
 If the browser has few English voices, the popup offers free Piper voices. A voice downloads once and stays on this computer. It shows up in the same voice list.
 
