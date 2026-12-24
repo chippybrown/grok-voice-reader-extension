@@ -37,10 +37,12 @@
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
       if (el.closest && el.closest("[data-grok-voice-controls]")) continue;
+      if (el.closest && el.closest(".sand-message-card, .sand-widget-wrap")) continue;
       if (el.querySelector && el.querySelector(PARA_SELECTOR)) continue;
       if (!GV.visibleSpeech || !GV.visibleSpeech(el)) continue;
       out.push(el);
     }
+    if (!out.length && body && GV.visibleSpeech && GV.visibleSpeech(body)) out.push(body);
     return out;
   };
 

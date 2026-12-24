@@ -579,21 +579,186 @@
     };
   }
 
-  // Every matching paragraph in this frame, including open shadow roots.
-  // Streamdown is preferred. If that matches nothing, p[dir=auto] bubbles are used.
-  // Gemini pages use user-query and model-response instead of Streamdown.
-  GV.inspectAssistant = function inspectAssistant(doc) {
-    if (isGeminiDocument(doc)) return inspectGemini(doc);
+  function classTokens(el) {
+    return classText(el).trim().split(/\s+/).filter(Boolean);
+  }
+
+  function hasClassToken(el, token) {
+    var tokens = classTokens(el);
+    var want = String(token || "").toLowerCase();
+    for (var i = 0; i < tokens.length; i++) {
+      if (tokens[i].toLowerCase() === want) return true;
+    }
+    return false;
+  }
+
+  function classHas(el, part) {
+    return classText(el).toLowerCase().indexOf(String(part || "").toLowerCase()) !== -1;
+  }
+
+  function isSandMessage(el) {
+    return Boolean(el && el.nodeType === 1 && hasClassToken(el, "sand-message"));
+  }
+
+  function sandProseOf(message) {
+    if (!message || !message.querySelector) return message;
+    try {
+      return message.querySelector(".sand-message-prose, [class*='message-prose'], [class*='sand-prose']") || message;
+    } catch (err) {
+      return message;
+    }
+  }
+
+  function shortLabelText(el) {
+    var text = plainText(el);
+    if (!text || text.length > 24) return "";
+    return text;
+  }
+
+  // A person's turn is marked by a short "You" label outside the prose.
+  // The word "you" inside a sentence does not count.
+  function hasYouLabel(message) {
+    if (!message || !message.querySelectorAll) return false;
+    var prose = sandProseOf(message);
+    var nodes = [message];
+    try {
+      var found = message.querySelectorAll("*");
+      for (var i = 0; i < found.length && i < 40; i++) nodes.push(found[i]);
+    } catch (err) {
+      nodes = [message];
+    }
+    for (var n = 0; n < nodes.length; n++) {
+      var node = nodes[n];
+      if (prose && prose !== message && (node === prose || (prose.contains && prose.contains(node)))) continue;
+      if (ignored(node)) continue;
+      var label = shortLabelText(node);
+      if (/^(you|you said)$/i.test(label)) return true;
+      var aria = String(node.getAttribute && node.getAttribute("aria-label") || "");
+      if (/^(you|you said|your message)$/i.test(aria.trim())) return true;
+    }
+    return false;
+  }
+
+  function turnBusy(body) {
+    if (!body) return false;
+    try {
+      if (String(body.getAttribute("aria-busy") || "").toLowerCase() === "true") return true;
+    } catch (err) {
+      return false;
+    }
+    return false;
+  }
+
+  function speechFromTurn(message, body) {
+    var rootNode = body || message;
+    if (!rootNode) return "";
+    if (GV.visibleSpeech) return GV.visibleSpeech(rootNode);
+    return plainText(rootNode);
+  }
+
+  // User vs assistant from several signals. A missing class name is not
+  // enough to drop the turn.
+  function classifyTurn(message) {
+    if (!message || message.nodeType !== 1) return { role: "assistant", reason: "missing" };
+    var role = attrRole(message);
+    if (role) return { role: role, reason: "attr-role" };
+    try {
+      var labeled = message.querySelector("[data-message-author-role], [data-role], [data-author], [data-message-role]");
+      if (labeled) {
+        role = attrRole(labeled);
+        if (role) return { role: role, reason: "child-attr-role" };
+      }
+    } catch (err) {
+      role = "";
+    }
+    if (hasYouLabel(message)) return { role: "user", reason: "you-label" };
+    var style = styleOf(message);
+    if (style && isPurple(style.backgroundColor)) return { role: "user", reason: "bubble-purple" };
+    if (style && (style.alignSelf === "flex-end" || style.alignSelf === "end")) {
+      return { role: "user", reason: "turn-align-end" };
+    }
+    var parent = message.parentElement;
+    if (parent) {
+      var parentStyle = styleOf(parent);
+      if (parentStyle && (parentStyle.justifyContent === "flex-end" || parentStyle.justifyContent === "end")) {
+        return { role: "user", reason: "row-justify-end" };
+      }
+      if (pushedToEnd(message, parent)) return { role: "user", reason: "turn-right-aligned" };
+    }
+    if (style && isDarkGray(style.backgroundColor)) return { role: "assistant", reason: "bubble-dark-gray" };
+    return { role: "assistant", reason: "turn-default" };
+  }
+
+  function collectTurns(messages, mode) {
+    var groups = [];
+    var replies = [];
+    var seen = [];
+    var i;
+    for (i = 0; i < messages.length; i++) {
+      var message = messages[i];
+      if (!message || ignored(message)) continue;
+      if (seen.indexOf(message) !== -1) continue;
+      seen.push(message);
+      var body = mode === "sand" ? sandProseOf(message) : messageBodyOf(message);
+      if (turnBusy(body) || turnBusy(message)) continue;
+      var speech = speechFromTurn(message, body);
+      if (!speech) continue;
+      var info = classifyTurn(message);
+      var group = {
+        role: info.role,
+        reason: info.reason,
+        speech: speech,
+        element: message,
+        body: body || message
+      };
+      groups.push(group);
+      if (info.role !== "user") {
+        replies.push({
+          element: group.element,
+          body: group.body,
+          speech: speech,
+          raw: GV.visibleRaw ? GV.visibleRaw(body || message) : speech,
+          reason: info.reason
+        });
+      }
+    }
+    return {
+      blockCount: messages.length,
+      replies: sortByDocument(replies),
+      groups: groups,
+      mode: mode
+    };
+  }
+
+  function messageBodyOf(message) {
+    if (!message || !message.querySelector) return message;
+    try {
+      return message.querySelector(".sand-message-prose, [class*='message-prose'], .markdown, [class*='prose']")
+        || message;
+    } catch (err) {
+      return message;
+    }
+  }
+
+  function inspectSand(doc) {
     var body = doc.body || doc.documentElement;
-    var empty = { blockCount: 0, replies: [], mode: "streamdown" };
+    var empty = { blockCount: 0, replies: [], groups: [], mode: "sand" };
+    if (!body) return empty;
+    var found = queryAllDeep(body, ".sand-message");
+    var messages = [];
+    for (var i = 0; i < found.length; i++) {
+      if (isSandMessage(found[i]) && !ignored(found[i])) messages.push(found[i]);
+    }
+    if (!messages.length) return empty;
+    return collectTurns(messages, "sand");
+  }
+
+  function inspectParagraphs(doc, selector, mode) {
+    var body = doc.body || doc.documentElement;
+    var empty = { blockCount: 0, replies: [], groups: [], mode: mode };
     if (!body) return empty;
     var paragraphs = [];
-    collectParagraphs(body, paragraphs, 'p[dir="auto"][class*="streamdown"]');
-    var mode = "streamdown";
-    if (!paragraphs.length) {
-      mode = "fallback";
-      collectParagraphs(body, paragraphs, 'p[dir="auto"]');
-    }
+    collectParagraphs(body, paragraphs, selector);
     var seen = new Set();
     var groups = [];
     var replies = [];
@@ -629,6 +794,150 @@
       groups: groups,
       mode: mode
     };
+  }
+
+  function inChromeRegion(el) {
+    try {
+      return Boolean(el.closest && el.closest("nav, header, footer, aside, form, [role='navigation'], [role='banner'], [role='contentinfo'], [data-grok-voice-controls]"));
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function inspectAriaTurns(doc) {
+    var body = doc.body || doc.documentElement;
+    var empty = { blockCount: 0, replies: [], groups: [], mode: "aria" };
+    if (!body) return empty;
+    var selector = "[role='article'], [data-message-author-role], [data-message-role], [data-author], [role='listitem'][class*='message']";
+    var found = queryAllDeep(body, selector);
+    var messages = [];
+    for (var i = 0; i < found.length; i++) {
+      var el = found[i];
+      if (!el || ignored(el) || inChromeRegion(el)) continue;
+      if (plainText(el).length < 2) continue;
+      messages.push(el);
+    }
+    if (messages.length < 1) return empty;
+    return collectTurns(messages, "aria");
+  }
+
+  var GENERIC_CLASS = {
+    flex: 1, grid: 1, relative: 1, absolute: 1, container: 1, wrapper: 1, row: 1,
+    col: 1, item: 1, content: 1, inner: 1, outer: 1, root: 1, main: 1, wrap: 1
+  };
+
+  function distinctiveClass(el) {
+    var tokens = classTokens(el);
+    for (var i = 0; i < tokens.length; i++) {
+      var token = tokens[i];
+      var lower = token.toLowerCase();
+      if (GENERIC_CLASS[lower]) continue;
+      if (lower.length < 4) continue;
+      if (/message|turn|bubble|reply|chat|prose|assistant|bot/.test(lower)) return token;
+    }
+    for (var j = 0; j < tokens.length; j++) {
+      var other = tokens[j];
+      if (!GENERIC_CLASS[other.toLowerCase()] && other.length >= 6) return other;
+    }
+    return "";
+  }
+
+  function inspectSiblingTurns(doc) {
+    var body = doc.body || doc.documentElement;
+    var empty = { blockCount: 0, replies: [], groups: [], mode: "structure" };
+    if (!body) return empty;
+    var parents = deepElements(body);
+    var best = [];
+    var bestScore = 0;
+    for (var i = 0; i < parents.length; i++) {
+      var parent = parents[i];
+      if (!parent.children || parent.children.length < 2) continue;
+      if (inChromeRegion(parent)) continue;
+      var buckets = {};
+      for (var c = 0; c < parent.children.length; c++) {
+        var child = parent.children[c];
+        if (!child || ignored(child) || inChromeRegion(child)) continue;
+        var text = plainText(child);
+        if (text.length < 8) continue;
+        var key = distinctiveClass(child) || (child.getAttribute("role") || "") || child.tagName;
+        if (!buckets[key]) buckets[key] = [];
+        buckets[key].push(child);
+      }
+      for (var name in buckets) {
+        if (!Object.prototype.hasOwnProperty.call(buckets, name)) continue;
+        var group = buckets[name];
+        if (group.length < 2) continue;
+        var score = group.length * 10;
+        var you = 0;
+        for (var g = 0; g < group.length; g++) {
+          score += Math.min(plainText(group[g]).length, 80);
+          if (hasYouLabel(group[g]) || classifyTurn(group[g]).role === "user") you += 1;
+        }
+        if (you) score += 20;
+        if (score > bestScore) {
+          bestScore = score;
+          best = group;
+        }
+      }
+    }
+    if (best.length < 2) return empty;
+    return collectTurns(best, "structure");
+  }
+
+  function inspectTextBlocks(doc) {
+    var body = doc.body || doc.documentElement;
+    var empty = { blockCount: 0, replies: [], groups: [], mode: "blocks" };
+    if (!body) return empty;
+    var list = findMessageList(body) || body;
+    var nodes = [];
+    try {
+      nodes = list.querySelectorAll("p, [class*='prose'], [class*='markdown']");
+    } catch (err) {
+      nodes = [];
+    }
+    var messages = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (!el || ignored(el) || inChromeRegion(el)) continue;
+      if (plainText(el).length < 12) continue;
+      var turn = el.parentElement || el;
+      if (messages.indexOf(turn) === -1) messages.push(turn);
+    }
+    if (messages.length < 2) return empty;
+    return collectTurns(messages, "blocks");
+  }
+
+  function usable(report) {
+    return Boolean(report && ((report.replies && report.replies.length) || (report.blockCount && report.groups && report.groups.length)));
+  }
+
+  // Layered detection. Known Grok markers first, then looser structure so a
+  // class rename does not hide every reply. Gemini stays on its own path.
+  GV.inspectAssistant = function inspectAssistant(doc) {
+    if (isGeminiDocument(doc)) return inspectGemini(doc);
+    var body = doc.body || doc.documentElement;
+    var empty = { blockCount: 0, replies: [], groups: [], mode: "streamdown" };
+    if (!body) return empty;
+
+    var streamdown = inspectParagraphs(doc, 'p[dir="auto"][class*="streamdown"]', "streamdown");
+    if (streamdown.blockCount) return streamdown;
+
+    var sand = inspectSand(doc);
+    if (sand.blockCount) return sand;
+
+    var fallback = inspectParagraphs(doc, 'p[dir="auto"]', "fallback");
+    if (fallback.blockCount) return fallback;
+
+    var aria = inspectAriaTurns(doc);
+    if (usable(aria)) return aria;
+
+    var structure = inspectSiblingTurns(doc);
+    if (usable(structure)) return structure;
+
+    var blocks = inspectTextBlocks(doc);
+    if (usable(blocks)) return blocks;
+
+    return empty;
   };
 
   GV.detectAssistantReplies = function detectAssistantReplies(doc) {
@@ -680,9 +989,21 @@
     }
   }
 
+  function sandRootOf(el) {
+    if (!el || el.nodeType !== 1) return null;
+    try {
+      if (el.closest) return el.closest(".sand-message");
+    } catch (err) {
+      return null;
+    }
+    return null;
+  }
+
   function inUserBubble(el) {
     if (!el || el.nodeType !== 1) return false;
     if (inGeminiUser(el)) return true;
+    var sand = sandRootOf(el);
+    if (sand) return classifyTurn(sand).role === "user";
     var node = el;
     var guard = 0;
     while (node && node.nodeType === 1 && guard < 12) {

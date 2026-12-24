@@ -90,6 +90,11 @@
     var line = (frame.url || "frame") + " — " + count + (count === 1 ? " reply" : " replies");
     if (frame.snippet) line += ". Last: " + frame.snippet;
     if (frame.mode === "fallback") line += " (no streamdown class)";
+    if (frame.mode === "sand") line += " (sand layout)";
+    if (frame.mode === "aria" || frame.mode === "structure" || frame.mode === "blocks") {
+      line += " (" + frame.mode + " fallback)";
+    }
+    if (!count) line += ". No replies found";
     return line;
   }
 

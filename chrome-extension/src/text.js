@@ -120,6 +120,8 @@
     if (skipClass.indexOf("cdk-visually-hidden") !== -1) return true;
     if (skipClass.indexOf("screen-reader-user-query-label") !== -1) return true;
     if (skipClass.indexOf("screen-reader-model-response-label") !== -1) return true;
+    if (skipClass.indexOf("sand-message-card") !== -1) return true;
+    if (skipClass.indexOf("sand-widget-wrap") !== -1) return true;
     if (matchesAny(el, selectorList("skip"))) return true;
     var view = el.ownerDocument && el.ownerDocument.defaultView;
     if (!view || !view.getComputedStyle) return false;
