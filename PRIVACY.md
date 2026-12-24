@@ -15,6 +15,7 @@ These settings are saved only in the browser's local extension storage (`chrome.
 - whether reading is on
 - the default voice and the voice for each bot
 - whether each bot is read aloud
+- the voice-list language filter and whether every language is shown
 - speaking rate
 - play or pause
 - whether a beta update notice is offered

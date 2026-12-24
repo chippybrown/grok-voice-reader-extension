@@ -7,6 +7,10 @@
   var debugInput = document.getElementById("debug");
   var voiceSelect = document.getElementById("voice");
   var botVoiceSelect = document.getElementById("bot-voice");
+  var voiceFilterSelect = document.getElementById("voice-filter");
+  var showAllVoicesInput = document.getElementById("show-all-voices");
+  var previewVoiceButton = document.getElementById("preview-voice");
+  var previewBotVoiceButton = document.getElementById("preview-bot-voice");
   var botReadInput = document.getElementById("bot-read");
   var newBotsInput = document.getElementById("new-bots");
   var betaInput = document.getElementById("beta");
@@ -23,6 +27,15 @@
   var storedBots = {};
   var piperInstalled = [];
   var piperDismissed = false;
+  var showAllVoiceLanguages = false;
+  var voiceLangFilter = "language";
+  var previewAudio = null;
+  var previewTicket = 0;
+  // Keep the saved URIs even when Edge has not filled getVoices() yet.
+  var storedVoiceURI = "";
+  var storedBotVoiceURI = "";
+  var voiceRetryTimer = null;
+  var voiceRetryCount = 0;
 
   function setStatus(text) {
     statusNode.textContent = text;
@@ -47,9 +60,59 @@
     return systemVoices().concat(extra);
   }
 
+  function currentFilterMode() {
+    return GV.voiceFilterMode({
+      showAllVoiceLanguages: showAllVoiceLanguages,
+      voiceLangFilter: voiceLangFilter
+    });
+  }
+
+  function fillFilterChoices() {
+    var choices = GV.voiceFilterChoices(GV.userVoiceLanguages(window.navigator));
+    var previous = currentFilterMode();
+    voiceFilterSelect.textContent = "";
+    choices.forEach(function (choice) {
+      var option = document.createElement("option");
+      option.value = choice.value;
+      option.textContent = choice.label;
+      voiceFilterSelect.appendChild(option);
+    });
+    voiceFilterSelect.value = previous;
+    showAllVoicesInput.checked = previous === "all";
+  }
+
+  function voicesReady() {
+    return systemVoices().length > 0;
+  }
+
+  function displayVoiceURI(saved, includeDefault) {
+    var uri = String(saved || "");
+    if (uri) return uri;
+    // Show the preferred default in the list, but do not write it to storage.
+    if (includeDefault && voicesReady()) {
+      return GV.resolveVoiceURI("", voiceChoices(), GV.userVoiceLanguages(window.navigator));
+    }
+    return "";
+  }
+
+  function ensureSelectedOption(select, uri) {
+    if (!uri) return;
+    for (var i = 0; i < select.options.length; i++) {
+      if (select.options[i].value === uri) return;
+    }
+    var option = document.createElement("option");
+    option.value = uri;
+    option.textContent = uri;
+    select.appendChild(option);
+  }
+
   function voiceOptions(select, selected, includeDefault) {
-    var voices = voiceChoices();
-    var previous = selected != null ? selected : select.value;
+    var previous = displayVoiceURI(selected, includeDefault);
+    var groups = GV.prepareVoiceList(voiceChoices(), {
+      mode: currentFilterMode(),
+      languages: GV.userVoiceLanguages(window.navigator),
+      selectedURI: previous
+    });
     select.textContent = "";
     if (includeDefault) {
       var fallback = document.createElement("option");
@@ -62,14 +125,99 @@
       inherit.textContent = "Default voice";
       select.appendChild(inherit);
     }
-    voices.forEach(function (voice) {
-      var option = document.createElement("option");
-      option.value = voice.voiceURI;
-      option.textContent = voice.name + (voice.lang ? " (" + voice.lang + ")" : "");
-      select.appendChild(option);
+    groups.forEach(function (group) {
+      var parent = select;
+      if (group.label) {
+        parent = document.createElement("optgroup");
+        parent.label = group.label;
+        select.appendChild(parent);
+      }
+      group.voices.forEach(function (voice) {
+        var option = document.createElement("option");
+        option.value = voice.voiceURI;
+        option.textContent = voice.name + (voice.lang ? " (" + voice.lang + ")" : "");
+        parent.appendChild(option);
+      });
     });
+    // Edge can open the popup before voices exist. Keep the stored URI
+    // selected as a placeholder instead of falling back to Browser default.
+    ensureSelectedOption(select, previous);
     select.value = previous;
-    if (select.value !== previous) select.value = "";
+    if (select.value !== previous) select.value = previous ? previous : "";
+  }
+
+  function refreshVoiceLists() {
+    fillFilterChoices();
+    voiceOptions(voiceSelect, storedVoiceURI, true);
+    voiceOptions(botVoiceSelect, storedBotVoiceURI, false);
+  }
+
+  function scheduleVoiceRetry() {
+    if (voicesReady() || voiceRetryCount >= 20) return;
+    if (voiceRetryTimer) return;
+    voiceRetryTimer = setTimeout(function () {
+      voiceRetryTimer = null;
+      voiceRetryCount += 1;
+      refreshVoiceLists();
+      scheduleVoiceRetry();
+    }, 150);
+  }
+
+  function stopPreview() {
+    previewTicket += 1;
+    if (previewAudio) {
+      try { previewAudio.pause(); } catch (err) { /* already quiet */ }
+      previewAudio = null;
+    }
+    if (window.speechSynthesis && window.speechSynthesis.cancel) {
+      try { window.speechSynthesis.cancel(); } catch (err) { /* already quiet */ }
+    }
+  }
+
+  function previewVoiceURI(uri) {
+    stopPreview();
+    var ticket = previewTicket;
+    var text = GV.VOICE_PREVIEW_TEXT;
+    if (GV.isPiperVoice && GV.isPiperVoice(uri)) {
+      chrome.runtime.sendMessage({
+        type: "piper-synth",
+        voiceId: GV.piperVoiceId(uri),
+        text: text
+      }, function (response) {
+        void chrome.runtime.lastError;
+        if (ticket !== previewTicket) return;
+        if (!response || !response.ok || !response.wav) {
+          setStatus("Could not play that Piper voice.");
+          return;
+        }
+        var bytes = new Uint8Array(response.wav);
+        var url = URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
+        var audio = new Audio(url);
+        previewAudio = audio;
+        audio.onended = function () {
+          URL.revokeObjectURL(url);
+          if (previewAudio === audio) previewAudio = null;
+        };
+        audio.play().catch(function () {
+          setStatus("Click Play again if the preview stays quiet.");
+        });
+      });
+      return;
+    }
+    var synth = window.speechSynthesis;
+    var Utterance = window.SpeechSynthesisUtterance;
+    if (!synth || !Utterance) return;
+    var utterance = new Utterance(text);
+    utterance.rate = GV.clampRate(rateInput.value);
+    var voices = systemVoices();
+    for (var i = 0; i < voices.length; i++) {
+      if (voices[i].voiceURI === uri) {
+        utterance.voice = voices[i];
+        if (voices[i].lang) utterance.lang = voices[i].lang;
+        break;
+      }
+    }
+    synth.speak(utterance);
   }
 
   function askBackground(message) {
@@ -125,7 +273,8 @@
     botReadInput.checked = auto;
     botReadInput.disabled = !currentBot.id;
     botVoiceSelect.disabled = !currentBot.id;
-    voiceOptions(botVoiceSelect, record && record.voiceURI ? record.voiceURI : "", false);
+    storedBotVoiceURI = record && record.voiceURI ? record.voiceURI : "";
+    voiceOptions(botVoiceSelect, storedBotVoiceURI, false);
   }
 
   function showUpdate(notice) {
@@ -198,12 +347,37 @@
     save({ debug: debugInput.checked });
   });
 
+  voiceFilterSelect.addEventListener("change", function () {
+    voiceLangFilter = voiceFilterSelect.value || "language";
+    showAllVoiceLanguages = voiceLangFilter === "all";
+    save({ voiceLangFilter: voiceLangFilter, showAllVoiceLanguages: showAllVoiceLanguages });
+    refreshVoiceLists();
+  });
+
+  showAllVoicesInput.addEventListener("change", function () {
+    showAllVoiceLanguages = showAllVoicesInput.checked;
+    if (showAllVoiceLanguages) voiceLangFilter = "all";
+    else if (voiceLangFilter === "all") voiceLangFilter = "language";
+    save({ showAllVoiceLanguages: showAllVoiceLanguages, voiceLangFilter: voiceLangFilter });
+    refreshVoiceLists();
+  });
+
+  previewVoiceButton.addEventListener("click", function () {
+    previewVoiceURI(voiceSelect.value);
+  });
+
+  previewBotVoiceButton.addEventListener("click", function () {
+    previewVoiceURI(botVoiceSelect.value || voiceSelect.value);
+  });
+
   voiceSelect.addEventListener("change", function () {
-    save({ voiceURI: voiceSelect.value });
+    storedVoiceURI = voiceSelect.value;
+    save({ voiceURI: storedVoiceURI });
   });
 
   botVoiceSelect.addEventListener("change", function () {
-    saveBot({ voiceURI: botVoiceSelect.value, name: currentBot.name });
+    storedBotVoiceURI = botVoiceSelect.value;
+    saveBot({ voiceURI: storedBotVoiceURI, name: currentBot.name });
   });
 
   botReadInput.addEventListener("change", function () {
@@ -347,12 +521,17 @@
     autoEndInput.checked = stored.autoEndOnBotSwitch !== false;
     showBarInput.checked = stored.showToolbar !== false;
     continueInput.checked = stored.continueReplies !== false;
+    showAllVoiceLanguages = stored.showAllVoiceLanguages === true;
+    voiceLangFilter = stored.voiceLangFilter || "language";
     storedBots = stored.bots || {};
+    storedVoiceURI = stored.voiceURI || "";
     rateInput.value = String(GV.clampRate(stored.rate));
     showRate(rateInput.value);
-    voiceOptions(voiceSelect, stored.voiceURI || "", true);
+    fillFilterChoices();
+    voiceOptions(voiceSelect, storedVoiceURI, true);
     showUpdate(stored.updateNotice);
     refreshStatus();
+    scheduleVoiceRetry();
   });
 
   askBackground({ type: "check-update", force: false }).then(function (response) {
@@ -364,10 +543,8 @@
       piperInstalled = rows;
       paintPiperOffer();
       paintPiperList();
-      if (!saving) {
-        voiceOptions(voiceSelect, voiceSelect.value, true);
-        voiceOptions(botVoiceSelect, botVoiceSelect.value, false);
-      }
+      if (!saving) refreshVoiceLists();
+      scheduleVoiceRetry();
     }).catch(function () {
       paintPiperOffer();
     });
@@ -377,8 +554,7 @@
     window.speechSynthesis.addEventListener("voiceschanged", function () {
       if (saving) return;
       paintPiperOffer();
-      voiceOptions(voiceSelect, voiceSelect.value, true);
-      voiceOptions(botVoiceSelect, botVoiceSelect.value, false);
+      refreshVoiceLists();
     });
   }
 

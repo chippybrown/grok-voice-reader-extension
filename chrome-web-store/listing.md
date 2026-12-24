@@ -1,4 +1,4 @@
-# Chrome Web Store listing — AI Chat Voice Reader 0.5.1
+# Chrome Web Store listing — AI Chat Voice Reader 0.5.2
 
 Account: chip.brown@cormeg.com (free, non-trader).
 

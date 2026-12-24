@@ -62,6 +62,22 @@ select {
   margin-top: 4px;
 }
 
+.voice-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.voice-row select {
+  margin-top: 0;
+}
+
+button.preview {
+  flex: 0 0 auto;
+  min-width: 52px;
+}
+
 input[type="range"] {
   width: 100%;
   margin-top: 6px;
