@@ -263,9 +263,25 @@
     updateBar();
   }
 
-  // Only the frame that shows replies gets a bar.
+  function isTopChatFrame() {
+    try {
+      if (window !== window.top) return false;
+    } catch (err) {
+      return false;
+    }
+    try {
+      return GV.urlMatches ? GV.urlMatches(location.href) : true;
+    } catch (err) {
+      return true;
+    }
+  }
+
+  // The chat frame gets a bar when replies are found. The top supported
+  // page also gets a bar when detection finds nothing, so a layout change
+  // is visible instead of looking like the extension is missing.
   function ensureToolbar() {
-    if (toolbar || !showBar || !GV.createToolbar || !replyItems.length || !document.body) return;
+    if (toolbar || !showBar || !GV.createToolbar || !document.body) return;
+    if (!replyItems.length && !isTopChatFrame()) return;
     toolbar = GV.createToolbar(document, {
       onAction: onBarAction,
       load: function (cb) {
@@ -922,7 +938,7 @@
     updateBar();
     var reason = "disabled";
     if (!session.isEnabled()) reason = "disabled";
-    else if (!report.blockCount) reason = report.mode === "gemini" ? "no-gemini-replies" : "no-streamdown-blocks";
+    else if (!report.blockCount) reason = report.mode === "gemini" ? "no-gemini-replies" : "no-replies-found";
     else if (!replies.length) reason = "no-assistant-groups";
     else reason = session.watch(recordsFrom(replies)) || "waiting";
     publishDetect(report, reason);

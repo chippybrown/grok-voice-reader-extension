@@ -12,8 +12,12 @@
 // Reply detection does not depend on a data-testid. On Grok, Streamdown
 // blocks (class names containing STREAMDOWN_MARK) are the primary signal.
 // Alignment and color decide user vs assistant when both use Streamdown.
-// If a page has no Streamdown markup, the layout fallback is used:
-// left / dark-gray bubbles are assistant, right / purple bubbles are yours.
+// The newer Grok Bot layout uses sand-message groups and sand-message-prose
+// bodies. A short "You" label marks the person's turns. Action cards and
+// widgets inside a reply are not spoken.
+// If those known markers are missing, detection falls through looser
+// layers: p[dir=auto] bubbles, ARIA/role message nodes, repeated sibling
+// turns, then visible text blocks. A class rename should not zero it out.
 // On Gemini, user-query is the person's prompt and model-response is the
 // assistant reply. Speech comes from message-content .markdown, and a
 // reply is held back while that markdown is still aria-busy.

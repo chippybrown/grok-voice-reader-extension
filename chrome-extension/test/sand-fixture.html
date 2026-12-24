@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Grok Bot sand layout fixture</title>
+  <style>
+    body { margin: 0; background: #111; color: #eee; font-family: system-ui, sans-serif; }
+    #thread { overflow-y: auto; height: 520px; display: flex; flex-direction: column; gap: 16px; padding: 16px; }
+    .sand-message { display: flex; flex-direction: column; gap: 6px; max-width: 720px; }
+    .sand-message.from-person { align-self: stretch; }
+    .sand-who { font-size: 12px; color: #9aa4ad; }
+    .sand-message-prose { line-height: 1.45; }
+    .sand-message-card, .sand-widget-wrap { border: 1px solid #444; padding: 8px; border-radius: 8px; }
+    .composer { padding: 12px; }
+    textarea { width: 100%; box-sizing: border-box; }
+  </style>
+</head>
+<body>
+  <div id="thread">
+    <div class="sand-message from-person" role="group">
+      <div class="sand-who">You</div>
+      <div class="sand-message-prose">
+        <p>Can you outline the roof repair?</p>
+      </div>
+    </div>
+    <div class="sand-message" role="group">
+      <div class="sand-message-prose">
+        <p>The leak is over the kitchen. I can send a crew tomorrow morning.</p>
+        <p>They will tarp first, then replace the damaged decking.</p>
+      </div>
+      <div class="sand-message-card">Choose a time: morning or afternoon</div>
+      <div class="sand-widget-wrap">
+        <button type="button">Morning</button>
+        <button type="button">Afternoon</button>
+      </div>
+    </div>
+    <div class="sand-message from-person" role="group">
+      <div class="sand-who">You</div>
+      <div class="sand-message-prose">
+        <p>Morning is better.</p>
+      </div>
+    </div>
+    <div class="sand-message" role="group" id="latest">
+      <div class="sand-message-prose">
+        <p>Morning works. The crew will arrive around 8.</p>
+      </div>
+    </div>
+  </div>
+  <form class="composer">
+    <textarea placeholder="Message"></textarea>
+  </form>
+</body>
+</html>

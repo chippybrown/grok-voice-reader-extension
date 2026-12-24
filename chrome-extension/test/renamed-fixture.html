@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Renamed chat turns</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; }
+    #thread { overflow-y: auto; height: 480px; display: flex; flex-direction: column; gap: 14px; padding: 16px; }
+    .chat-turn { display: flex; flex-direction: column; gap: 4px; }
+    .who { font-size: 12px; color: #666; }
+    .body-copy { line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div id="thread">
+    <div class="chat-turn" role="group">
+      <div class="who">You</div>
+      <div class="body-copy">Please confirm the inspection window.</div>
+    </div>
+    <div class="chat-turn" role="group">
+      <div class="body-copy">Inspection is booked for Thursday after lunch.</div>
+    </div>
+    <div class="chat-turn" role="group">
+      <div class="who">You</div>
+      <div class="body-copy">Thanks, that works.</div>
+    </div>
+    <div class="chat-turn" role="group">
+      <div class="body-copy">I will send the confirmation to your email.</div>
+    </div>
+  </div>
+</body>
+</html>
