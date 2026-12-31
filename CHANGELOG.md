@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.3
+
+- Grok Bot chats that show a typing or thinking placeholder, such as "Gideon is typing", no longer stall the reader or get spoken. The real reply is read once after it settles.
+- A reply whose text merely mentions typing in a longer sentence is still read.
+- A finished reply is picked up as soon as `aria-busy` clears, without waiting for the 1 s backup scan.
+
 ## 0.5.1
 
 - Reads Grok Bot chats that use the newer `sand-message` layout, including pages that no longer use Streamdown paragraphs.

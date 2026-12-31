@@ -230,4 +230,11 @@
     for (var i = 0; i < children.length; i++) walk(children[i], parts);
     return parts.join("").replace(new RegExp(BOUNDARY, "g"), " ").replace(/\s+/g, " ").trim();
   };
+
+  // Chat UIs show a short status such as "Gideon is typing…" before the
+  // reply. The whole line has to be that status. A longer sentence that
+  // merely mentions typing is a real reply.
+  GV.isTypingStatusText = function isTypingStatusText(text) {
+    return /^\s*[\p{L}][\p{L} .'-]{0,40}\s+is (typing|thinking|working)\s*[.\u2026]{0,3}\s*$/iu.test(String(text || ""));
+  };
 })(globalThis);

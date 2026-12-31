@@ -549,6 +549,7 @@
       if (!markdown || geminiStreaming(markdown)) continue;
       var speech = GV.visibleSpeech ? GV.visibleSpeech(markdown) : plainText(markdown);
       if (!speech) continue;
+      if (typingStatusText(speech) || isTypingPlaceholder(response, markdown)) continue;
       var message = markdown;
       try {
         if (markdown.closest) message = markdown.closest("message-content") || markdown;
@@ -649,6 +650,85 @@
     return false;
   }
 
+  var PROSE_BODY = ".sand-message-prose, [class*='message-prose'], [class*='sand-prose']";
+
+  function hasProseBody(el) {
+    if (!el || !el.querySelector) return false;
+    try {
+      return Boolean(el.querySelector(PROSE_BODY));
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function typingStatusText(text) {
+    if (GV.isTypingStatusText) return GV.isTypingStatusText(text);
+    return /^\s*[\p{L}][\p{L} .'-]{0,40}\s+is (typing|thinking|working)\s*[.\u2026]{0,3}\s*$/iu.test(String(text || ""));
+  }
+
+  function nodeHasTypingCue(el) {
+    if (!el || el.nodeType !== 1) return false;
+    try {
+      if (String(el.getAttribute("role") || "").toLowerCase() === "status") return true;
+    } catch (err) {
+      return false;
+    }
+    if (classText(el).toLowerCase().indexOf("typing") !== -1) return true;
+    try {
+      var attrs = el.attributes;
+      if (!attrs) return false;
+      for (var i = 0; i < attrs.length; i++) {
+        var name = String(attrs[i].name || "").toLowerCase();
+        if (name.indexOf("data-") !== 0) continue;
+        if (name.indexOf("typing") !== -1) return true;
+        if (String(attrs[i].value || "").toLowerCase().indexOf("typing") !== -1) return true;
+      }
+    } catch (err) {
+      return false;
+    }
+    return false;
+  }
+
+  function treeHasTypingCue(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (nodeHasTypingCue(el)) return true;
+    try {
+      var nodes = el.querySelectorAll("*");
+      for (var i = 0; i < nodes.length; i++) {
+        if (nodeHasTypingCue(nodes[i])) return true;
+      }
+    } catch (err) {
+      return false;
+    }
+    return false;
+  }
+
+  // A short line with no prose body is a status, not a reply. Keep this
+  // tighter than "any short text": a one-line answer still has to be read.
+  function isShortStatusLine(text) {
+    var value = String(text || "").replace(/\s+/g, " ").trim();
+    if (!value || value.length > 72) return false;
+    if (typingStatusText(value)) return true;
+    if (/^(typing|thinking|working)\s*[.\u2026]{0,3}$/iu.test(value)) return true;
+    return false;
+  }
+
+  // Typing and thinking rows are not assistant replies. Match the visible
+  // status line, a status role or typing marker, or a short status with no
+  // prose body, so a markup change still drops the placeholder.
+  function isTypingPlaceholder(message, body) {
+    var host = message || body;
+    if (!host) return false;
+    var bodyText = plainText(body || host);
+    var hostText = plainText(host);
+    if (typingStatusText(bodyText) || typingStatusText(hostText)) return true;
+    if (treeHasTypingCue(message) || (body && body !== message && treeHasTypingCue(body))) return true;
+    if (!hasProseBody(host) && isShortStatusLine(hostText || bodyText)) return true;
+    return false;
+  }
+
+  GV.isTypingPlaceholder = isTypingPlaceholder;
+
   function speechFromTurn(message, body) {
     var rootNode = body || message;
     if (!rootNode) return "";
@@ -701,8 +781,10 @@
       seen.push(message);
       var body = mode === "sand" ? sandProseOf(message) : messageBodyOf(message);
       if (turnBusy(body) || turnBusy(message)) continue;
+      if (isTypingPlaceholder(message, body)) continue;
       var speech = speechFromTurn(message, body);
       if (!speech) continue;
+      if (typingStatusText(speech)) continue;
       var info = classifyTurn(message);
       var group = {
         role: info.role,
@@ -770,6 +852,7 @@
       seen.add(key);
       var speech = GV.replySpeech(key);
       if (!speech) continue;
+      if (typingStatusText(speech) || isTypingPlaceholder(key, info.bubble || key)) continue;
       var group = {
         role: info.role,
         reason: info.reason,

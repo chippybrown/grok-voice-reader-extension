@@ -6,7 +6,7 @@ That button is always the newest release. It follows [releases/latest](https://g
 
 This add-on reads a new Grok or Gemini reply out loud. It works in Chrome, Edge, and Brave.
 
-Version 0.5.1 reads both the older Grok Streamdown chat and the newer Grok Bot `sand-message` chat. If a page is supported and no replies are found, the on-page toolbar still appears.
+Version 0.5.3 reads both the older Grok Streamdown chat and the newer Grok Bot `sand-message` chat. Typing placeholders such as "Gideon is typing" are skipped, and the real reply is read after it settles. If a page is supported and no replies are found, the on-page toolbar still appears.
 
 ## Install from the Chrome Web Store
 

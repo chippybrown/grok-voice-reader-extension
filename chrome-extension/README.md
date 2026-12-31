@@ -6,7 +6,7 @@ That button is always the newest release.
 
 A browser add-on that reads a new Grok or Gemini reply out loud. It works in the tab you have open, including a Grok Bot chat at grok.com/bot and a Gemini chat at gemini.google.com. The popup shows the version next to the title.
 
-Version 0.5.1 reads both the older Streamdown Grok chat and the newer `sand-message` Grok Bot chat. The on-page toolbar still shows on a supported page when no replies are found.
+Version 0.5.3 reads both the older Streamdown Grok chat and the newer `sand-message` Grok Bot chat. Typing placeholders such as "Gideon is typing" are skipped, and the real reply is read after it settles. The on-page toolbar still shows on a supported page when no replies are found.
 
 You need Chrome, Edge, or Brave, and a speech voice already installed on the computer. Those browsers use the voices that come with Windows or macOS. In Edge, Jenny Online (Natural) is one of those voices.
 

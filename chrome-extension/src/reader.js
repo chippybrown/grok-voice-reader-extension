@@ -22,6 +22,16 @@
     return b.indexOf(a) === 0 || a.indexOf(b) === 0;
   }
 
+  function typingPlaceholderText(text) {
+    if (GV.isTypingStatusText) return GV.isTypingStatusText(text);
+    return /^\s*[\p{L}][\p{L} .'-]{0,40}\s+is (typing|thinking|working)\s*[.\u2026]{0,3}\s*$/iu.test(String(text || ""));
+  }
+
+  function isTypingPlaceholderRecord(message) {
+    if (!message) return false;
+    return typingPlaceholderText(message.speech) || typingPlaceholderText(message.raw);
+  }
+
   GV.createSession = function createSession(options) {
     var settleMs = options && options.settleMs > 0 ? options.settleMs : 1500;
     var onSpeak = options && options.onSpeak ? options.onSpeak : function () {};
@@ -55,6 +65,7 @@
       var id = stableKey(pending);
       pending = null;
       if (!speech || !id || spokenStable.has(id)) return;
+      if (typingPlaceholderText(speech) || typingPlaceholderText(raw)) return;
       spoken.add(speech);
       spokenStable.add(id);
       spokenKey = key;
@@ -112,9 +123,17 @@
       if (!messages) return null;
       for (var i = messages.length - 1; i >= 0; i--) {
         var message = messages[i];
-        if (message && message.key && message.raw && String(message.raw).trim()) return message;
+        if (!message || !message.key || !message.raw || !String(message.raw).trim()) continue;
+        if (isTypingPlaceholderRecord(message)) continue;
+        return message;
       }
       return null;
+    }
+
+    function dropPlaceholderPending() {
+      if (!pending || !isTypingPlaceholderRecord(pending)) return;
+      clearTimer();
+      pending = null;
     }
 
     return {
@@ -152,7 +171,17 @@
       watch: function watch(messages) {
         if (!enabled || !armed) return "not-armed";
         var message = newestSpoken(messages);
-        if (!message) return "no-latest";
+        if (!message) {
+          dropPlaceholderPending();
+          return "no-latest";
+        }
+        if (isTypingPlaceholderRecord(message)) {
+          dropPlaceholderPending();
+          return "placeholder";
+        }
+        // A placeholder that was pending must not be spoken when the real
+        // reply replaces it or arrives as a different bubble.
+        if (pending && isTypingPlaceholderRecord(pending)) dropPlaceholderPending();
         if (isHistorical(message)) return "historical";
         if (alreadyCovered(message)) return "already-spoken";
         var speech = String(message.speech || "").trim();

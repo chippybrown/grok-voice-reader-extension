@@ -36,8 +36,8 @@ test("match list is valid and copied into the manifest", () => {
   assert.equal(manifest.content_scripts[0].match_origin_as_fallback, true);
   assert.equal(manifest.name, "AI Chat Voice Reader");
   assert.equal(manifest.action.default_title, "AI Chat Voice Reader");
-  assert.equal(manifest.version, "0.5.1");
-  assert.equal(manifest.version_name, "0.5.1-WA0UWH");
+  assert.equal(manifest.version, "0.5.3");
+  assert.equal(manifest.version_name, "0.5.3-WA0UWH");
   assert.ok(manifest.content_scripts[0].js.indexOf("src/toolbar.js") > manifest.content_scripts[0].js.indexOf("src/controls.js"));
   assert.ok(manifest.content_scripts[0].js.indexOf("src/toolbar.js") < manifest.content_scripts[0].js.indexOf("src/content.js"));
   assert.equal(manifest.commands.previous.suggested_key.default, GV.SHORTCUTS.previous);
@@ -159,6 +159,47 @@ test("replay speaks the last reply again", async () => {
   await delay(50);
   assert.equal(session.replay(), "Say this reply once.");
   assert.deepEqual(spoken, ["Say this reply once.", "Say this reply once."]);
+});
+
+test("a typing placeholder is never spoken, even when a real reply replaces it", async () => {
+  const spoken = [];
+  const session = GV.createSession({ settleMs: 40, onSpeak: (text) => spoken.push(text) });
+  session.arm([]);
+  session.watch([{ key: "status", raw: "Gideon is typing", speech: "Gideon is typing" }]);
+  await delay(20);
+  session.watch([{ key: "status", raw: "Gideon is typing…", speech: "Gideon is typing…" }]);
+  await delay(60);
+  assert.deepEqual(spoken, []);
+  const reply = "The crew will tarp the kitchen roof first.";
+  session.watch([{ key: "status", raw: reply, speech: reply }]);
+  await delay(20);
+  assert.deepEqual(spoken, []);
+  await delay(60);
+  assert.deepEqual(spoken, [reply]);
+});
+
+test("a placeholder below a real reply does not steal the read", async () => {
+  const spoken = [];
+  const session = GV.createSession({ settleMs: 40, onSpeak: (text) => spoken.push(text) });
+  session.arm([]);
+  const reply = "Morning works. The crew will arrive around 8.";
+  session.watch([{ key: "reply", raw: reply, speech: reply }]);
+  session.watch([
+    { key: "reply", raw: reply, speech: reply },
+    { key: "status", raw: "Moya is thinking...", speech: "Moya is thinking..." }
+  ]);
+  await delay(70);
+  assert.deepEqual(spoken, [reply]);
+});
+
+test("a reply that mentions typing in a longer sentence is still spoken", async () => {
+  const spoken = [];
+  const session = GV.createSession({ settleMs: 30, onSpeak: (text) => spoken.push(text) });
+  session.arm([]);
+  const reply = "The status line says Gideon is typing while the answer is prepared.";
+  session.watch([{ key: "reply", raw: reply, speech: reply }]);
+  await delay(60);
+  assert.deepEqual(spoken, [reply]);
 });
 
 test("turning on arms the current reply instead of speaking it", async () => {
