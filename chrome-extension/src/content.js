@@ -973,7 +973,9 @@
     return {
       subtree: true,
       childList: true,
-      characterData: true
+      characterData: true,
+      attributes: true,
+      attributeFilter: ["aria-busy"]
     };
   }
 
